@@ -93,7 +93,7 @@ func run(args cliArgs, env []string, home, cwd string) error {
 		if err := WriteModelEffort(sp, pm, pe); err != nil {
 			return err
 		}
-		return Launch(ChildEnv(env, p.Model, p.Effort))
+		return Launch(env)
 	}
 
 	// Interactive path. Persisted model/effort takes priority over env defaults.
@@ -135,7 +135,7 @@ func run(args cliArgs, env []string, home, cwd string) error {
 	if err := WriteModelEffort(sp, wm, we); err != nil {
 		return err
 	}
-	return Launch(ChildEnv(env, modelID, effort))
+	return Launch(env)
 }
 
 // suppressGlobalDefaults zeros out model/effort when they match the global

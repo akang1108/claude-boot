@@ -104,8 +104,9 @@ func TestWriteDisabledRemovesEmptyMaps(t *testing.T) {
 func TestReadModelEffort(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "settings.json")
 	writeJSON(t, p, map[string]any{
-		"claudeBoot": map[string]any{"model": "claude-opus-4-8", "effort": "high"},
-		"unrelated":  "keep",
+		"model":       "claude-opus-4-8",
+		"effortLevel": "high",
+		"unrelated":   "keep",
 	})
 	model, effort, err := ReadModelEffort(p)
 	if err != nil {
@@ -137,24 +138,26 @@ func TestWriteModelEffort(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := readJSON(t, p)
-	cb := m["claudeBoot"].(map[string]any)
-	if cb["model"] != "claude-sonnet-4-6" {
-		t.Errorf("model = %v, want claude-sonnet-4-6", cb["model"])
+	if m["model"] != "claude-sonnet-4-6" {
+		t.Errorf("model = %v, want claude-sonnet-4-6", m["model"])
 	}
-	if cb["effort"] != "medium" {
-		t.Errorf("effort = %v, want medium", cb["effort"])
+	if m["effortLevel"] != "medium" {
+		t.Errorf("effortLevel = %v, want medium", m["effortLevel"])
 	}
 	if m["unrelated"] != "keep" {
 		t.Errorf("unrelated key should be preserved")
 	}
 
-	// Reset to inherit → key removed.
+	// Reset to inherit → keys removed.
 	if err := WriteModelEffort(p, "", ""); err != nil {
 		t.Fatal(err)
 	}
 	m = readJSON(t, p)
-	if _, ok := m["claudeBoot"]; ok {
-		t.Errorf("claudeBoot should be removed when both are empty")
+	if _, ok := m["model"]; ok {
+		t.Errorf("model should be removed when empty")
+	}
+	if _, ok := m["effortLevel"]; ok {
+		t.Errorf("effortLevel should be removed when empty")
 	}
 }
 
@@ -164,7 +167,8 @@ func TestRestore(t *testing.T) {
 	writeJSON(t, p, map[string]any{
 		"enabledPlugins": map[string]any{"slack": false},
 		"skillOverrides": map[string]any{"caveman": "off"},
-		"claudeBoot":     map[string]any{"model": "claude-opus-4-8"},
+		"model":          "claude-opus-4-8",
+		"effortLevel":    "high",
 		"keep":           "yes",
 	})
 	if err := Restore(p); err != nil {
@@ -174,8 +178,11 @@ func TestRestore(t *testing.T) {
 	if _, ok := m["enabledPlugins"]; ok {
 		t.Errorf("enabledPlugins should be removed")
 	}
-	if _, ok := m["claudeBoot"]; ok {
-		t.Errorf("claudeBoot should be removed")
+	if _, ok := m["model"]; ok {
+		t.Errorf("model should be removed")
+	}
+	if _, ok := m["effortLevel"]; ok {
+		t.Errorf("effortLevel should be removed")
 	}
 	if m["keep"] != "yes" {
 		t.Errorf("unrelated key should remain")
